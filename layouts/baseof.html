@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="{{ .Site.Language.Locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ block "title" . }}{{ .Title }} · {{ .Site.Title }}{{ end }}</title>
+  <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ .Site.Params.description }}{{ end }}">
+  <link rel="stylesheet" href="{{ "css/site.css" | relURL }}">
+  <link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="site-shell">
+    <header class="site-header">
+      <div class="site-identity">
+        <a class="site-name" href="{{ "" | relURL }}">{{ .Site.Title }}</a>
+        <p class="site-practice">{{ .Site.Params.practice }}</p>
+      </div>
+      {{ partial "nav.html" . }}
+    </header>
+    <main id="content" class="site-main" tabindex="-1">
+      {{ block "main" . }}{{ end }}
+    </main>
+    <footer class="site-footer">
+      <p><strong>Placeholder.</strong> Footer text and contact details have not been added.</p>
+    </footer>
+  </div>
+</body>
+</html>

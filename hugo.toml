@@ -1,0 +1,19 @@
+baseURL = '/'
+title = 'Ben Currie'
+locale = 'en-us'
+defaultContentLanguage = 'en'
+enableRobotsTXT = true
+disableKinds = ['taxonomy', 'term', 'rss']
+
+# GitHub project Pages are served from /<repo>/. The deploy workflow
+# passes the real base URL. Templates use relURL and RelPermalink so
+# links stay inside that subdirectory.
+relativeURLs = false
+canonifyURLs = false
+
+[markup.goldmark.renderer]
+  unsafe = false
+
+[params]
+  practice = 'Signet Studio / ANNEX'
+  description = 'Placeholder site for Ben Currie. Page text has not been written yet.'

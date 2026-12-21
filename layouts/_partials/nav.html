@@ -1,0 +1,60 @@
+{{- $items := partial "parse-pages.html" . -}}
+{{- $current := strings.Trim .Path "/" -}}
+{{- if .IsHome -}}
+  {{- $current = "" -}}
+{{- end -}}
+<nav class="site-nav" aria-label="Site">
+  <ul class="nav-list">
+    {{- range $items -}}
+      {{- if eq .depth 0 -}}
+        {{- $item := . -}}
+        {{- $href := "" -}}
+        {{- $isCurrent := false -}}
+        {{- if $item.external -}}
+          {{- $href = $item.href -}}
+        {{- else if eq $item.path "" -}}
+          {{- $href = "" | relURL -}}
+          {{- $isCurrent = eq $current "" -}}
+        {{- else -}}
+          {{- with site.GetPage $item.path -}}
+            {{- $href = .RelPermalink -}}
+          {{- else -}}
+            {{- $href = printf "%s/" $item.path | relURL -}}
+          {{- end -}}
+          {{- $isCurrent = eq $current $item.path -}}
+        {{- end -}}
+        <li class="nav-item{{ if $isCurrent }} is-current{{ end }}">
+          <a href="{{ $href }}"{{ if $isCurrent }} aria-current="page"{{ end }}{{ if $item.external }} rel="noopener noreferrer"{{ end }}>{{ $item.title }}</a>
+          {{- $kids := slice -}}
+          {{- range $items -}}
+            {{- if and (eq .parent $item.path) (eq .depth (add $item.depth 1)) -}}
+              {{- $kids = $kids | append . -}}
+            {{- end -}}
+          {{- end -}}
+          {{- with $kids -}}
+            <ul class="nav-sublist">
+              {{- range . -}}
+                {{- $child := . -}}
+                {{- $childHref := "" -}}
+                {{- $childCurrent := false -}}
+                {{- if $child.external -}}
+                  {{- $childHref = $child.href -}}
+                {{- else -}}
+                  {{- with site.GetPage $child.path -}}
+                    {{- $childHref = .RelPermalink -}}
+                  {{- else -}}
+                    {{- $childHref = printf "%s/" $child.path | relURL -}}
+                  {{- end -}}
+                  {{- $childCurrent = eq $current $child.path -}}
+                {{- end -}}
+                <li class="nav-item{{ if $childCurrent }} is-current{{ end }}">
+                  <a href="{{ $childHref }}"{{ if $childCurrent }} aria-current="page"{{ end }}{{ if $child.external }} rel="noopener noreferrer"{{ end }}>{{ $child.title }}</a>
+                </li>
+              {{- end -}}
+            </ul>
+          {{- end -}}
+        </li>
+      {{- end -}}
+    {{- end -}}
+  </ul>
+</nav>

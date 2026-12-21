@@ -1,0 +1,48 @@
+{{- $record := partial "page-record.html" . -}}
+{{- $title := .Title -}}
+{{- if $record -}}
+  {{- $title = $record.title -}}
+{{- end -}}
+<article class="page">
+  <header class="page-header">
+    <p class="page-kicker">{{ if .IsHome }}Home{{ else }}Page{{ end }}</p>
+    <h1>{{ $title }}</h1>
+  </header>
+
+  {{- if .Params.placeholder -}}
+    <p class="placeholder-banner" role="note"><strong>Placeholder.</strong> This page was generated from <code>content/pages.md</code>. The text below is not real content.</p>
+  {{- end -}}
+
+  <div class="page-body">
+    {{ .Content }}
+  </div>
+
+  {{- $children := slice -}}
+  {{- if $record -}}
+    {{- range partial "parse-pages.html" . -}}
+      {{- if and (eq .parent $record.path) (eq .depth (add $record.depth 1)) -}}
+        {{- $children = $children | append . -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- with $children -}}
+    <nav class="child-nav" aria-label="Subpages">
+      <h2>Subpages</h2>
+      <ul>
+        {{- range . -}}
+          {{- $href := "" -}}
+          {{- if .external -}}
+            {{- $href = .href -}}
+          {{- else -}}
+            {{- with site.GetPage .path -}}
+              {{- $href = .RelPermalink -}}
+            {{- else -}}
+              {{- $href = printf "%s/" .path | relURL -}}
+            {{- end -}}
+          {{- end -}}
+          <li><a href="{{ $href }}">{{ .title }}</a></li>
+        {{- end -}}
+      </ul>
+    </nav>
+  {{- end -}}
+</article>

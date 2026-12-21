@@ -1,0 +1,12 @@
+{{/* Return the pages.md record for the current page, or nothing. */}}
+{{- $want := strings.Trim .Path "/" -}}
+{{- if .IsHome -}}
+  {{- $want = "" -}}
+{{- end -}}
+{{- $found := false -}}
+{{- range partial "parse-pages.html" . -}}
+  {{- if and (not $found) (not .external) (eq .path $want) -}}
+    {{- $found = . -}}
+  {{- end -}}
+{{- end -}}
+{{- return $found -}}

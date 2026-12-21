@@ -1,0 +1,127 @@
+{{/*
+  Read content/pages.md and return the bullet list as page records:
+  title, path, parent, depth, external, href.
+  Nested bullets become child paths. A Markdown link sets the path.
+*/}}
+{{- $source := "content/pages.md" -}}
+{{- if not (os.FileExists $source) -}}
+  {{- errorf "Missing %s. Add a bulleted list of page titles." $source -}}
+{{- end -}}
+
+{{- $raw := os.ReadFile $source | replaceRE "\r\n" "\n" -}}
+{{- $lines := split $raw "\n" -}}
+
+{{- $flat := slice -}}
+{{- $inFrontMatter := false -}}
+{{- $frontMatterDone := false -}}
+{{- $seenFirstLine := false -}}
+
+{{- range $lines -}}
+  {{- $line := . -}}
+  {{- $trim := strings.TrimSpace $line -}}
+
+  {{- if and (not $frontMatterDone) (eq $trim "---") -}}
+    {{- if not $seenFirstLine -}}
+      {{- $inFrontMatter = true -}}
+      {{- $seenFirstLine = true -}}
+    {{- else if $inFrontMatter -}}
+      {{- $inFrontMatter = false -}}
+      {{- $frontMatterDone = true -}}
+    {{- end -}}
+  {{- else if $inFrontMatter -}}
+    {{- $seenFirstLine = true -}}
+  {{- else if findRE `^[ \t]*[-*+][ \t]+\S` $line -}}
+    {{- $seenFirstLine = true -}}
+    {{- $frontMatterDone = true -}}
+    {{- $indentRaw := index (findRE `^[ \t]*` $line) 0 -}}
+    {{- $indent := len (replace $indentRaw "\t" "  ") -}}
+    {{- $text := strings.TrimSpace (replaceRE `^[ \t]*[-*+][ \t]+` "" $line) -}}
+    {{- $title := $text -}}
+    {{- $href := "" -}}
+    {{- $external := false -}}
+    {{- $matches := findRESubmatch `^\[([^\]]+)\]\(([^)\s]+)\)$` $text -}}
+    {{- if $matches -}}
+      {{- $title = strings.TrimSpace (index (index $matches 0) 1) -}}
+      {{- $href = strings.TrimSpace (index (index $matches 0) 2) -}}
+      {{- if findRE `^(https?:)?//` $href -}}
+        {{- $external = true -}}
+      {{- else if hasPrefix $href "mailto:" -}}
+        {{- $external = true -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if eq $title "" -}}
+      {{- errorf "A bullet in %s is missing a title: %s" $source $line -}}
+    {{- end -}}
+    {{- $flat = $flat | append (dict "indent" $indent "title" $title "href" $href "external" $external) -}}
+  {{- else if ne $trim "" -}}
+    {{- $seenFirstLine = true -}}
+    {{- if not $inFrontMatter -}}
+      {{- $frontMatterDone = true -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $stack := slice -}}
+{{- $pages := slice -}}
+{{- $seen := slice -}}
+
+{{- range $flat -}}
+  {{- $item := . -}}
+  {{- $kept := slice -}}
+  {{- range $stack -}}
+    {{- if lt .indent $item.indent -}}
+      {{- $kept = $kept | append . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $stack = $kept -}}
+
+  {{- $parent := "" -}}
+  {{- $depth := 0 -}}
+  {{- if $stack -}}
+    {{- $ancestor := index $stack (sub (len $stack) 1) -}}
+    {{- $parent = $ancestor.path -}}
+    {{- $depth = add $ancestor.depth 1 -}}
+  {{- else if gt $item.indent 0 -}}
+    {{- errorf "Nested bullet %q in %s has no parent bullet." $item.title $source -}}
+  {{- end -}}
+
+  {{- $path := "" -}}
+  {{- if $item.external -}}
+    {{- $path = $item.href -}}
+  {{- else if ne $item.href "" -}}
+    {{- $path = strings.Trim $item.href "/" -}}
+  {{- else -}}
+    {{- $slug := $item.title | urlize -}}
+    {{- if eq $slug "" -}}
+      {{- errorf "Could not make a URL slug from bullet %q in %s." $item.title $source -}}
+    {{- end -}}
+    {{- if $parent -}}
+      {{- $path = printf "%s/%s" $parent $slug -}}
+    {{- else -}}
+      {{- $path = $slug -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- if and (not $item.external) (in $seen $path) -}}
+    {{- errorf "Duplicate page path %q from bullet %q in %s." $path $item.title $source -}}
+  {{- end -}}
+  {{- if not $item.external -}}
+    {{- $seen = $seen | append $path -}}
+  {{- end -}}
+
+  {{- $record := dict
+    "title" $item.title
+    "path" $path
+    "parent" $parent
+    "depth" $depth
+    "indent" $item.indent
+    "external" $item.external
+    "href" $item.href
+  -}}
+  {{- $pages = $pages | append $record -}}
+  {{- if not $item.external -}}
+    {{- $stack = $stack | append $record -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return $pages -}}

@@ -1,0 +1,301 @@
+/* Style knobs. Change these values to restyle the site. */
+:root {
+  --color-bg: #14181d;
+  --color-bg-raised: #1c2229;
+  --color-text: #e7eaee;
+  --color-muted: #b7c2cc;
+  --color-line: #3e4a57;
+  --color-accent: #d2c2a4;
+  --color-link: #f0e2c8;
+  --color-focus: #f3d48a;
+  --color-placeholder-bg: #2a241c;
+  --color-placeholder-border: #d2c2a4;
+  --color-placeholder-text: #f6efe3;
+
+  --font-mono: "Courier New", Courier, ui-monospace, monospace;
+  --font-size: 1.0625rem;
+  --font-size-small: 0.875rem;
+  --font-size-title: clamp(2rem, 4vw, 3.25rem);
+  --line-height: 1.55;
+  --letter-spacing: 0.01em;
+
+  --measure: 46rem;
+  --page-pad: 1.25rem;
+  --grid-gap: 1.5rem;
+  --rule: 1px;
+  --radius: 0;
+  --focus-width: 2px;
+  --focus-offset: 3px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--color-bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--font-size);
+  line-height: var(--line-height);
+  letter-spacing: var(--letter-spacing);
+}
+
+a {
+  color: var(--color-link);
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  color: var(--color-accent);
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--page-pad);
+  top: -4rem;
+  z-index: 10;
+  padding: 0.5rem 0.75rem;
+  background: var(--color-focus);
+  color: #14181d;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+.site-shell {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+  width: min(100%, calc(var(--measure) + (var(--page-pad) * 2)));
+  margin: 0 auto;
+  padding: 0 var(--page-pad);
+}
+
+.site-header,
+.site-main,
+.site-footer {
+  border-color: var(--color-line);
+  border-style: solid;
+  border-width: 0;
+}
+
+.site-header {
+  display: grid;
+  gap: var(--grid-gap);
+  padding: 1.5rem 0;
+  border-bottom-width: var(--rule);
+}
+
+.site-identity {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.site-name {
+  color: var(--color-text);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.site-practice,
+.page-kicker,
+.site-footer,
+.nav-list,
+.child-nav {
+  color: var(--color-muted);
+}
+
+.site-practice,
+.page-kicker,
+.site-footer p {
+  margin: 0;
+  font-size: var(--font-size-small);
+}
+
+.site-nav {
+  min-width: 0;
+}
+
+.nav-list,
+.nav-sublist,
+.child-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  align-items: flex-start;
+}
+
+.nav-item a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.35rem 0;
+  color: var(--color-text);
+  text-decoration: none;
+  border-bottom: var(--rule) solid transparent;
+}
+
+.nav-item a:hover,
+.nav-item.is-current > a {
+  border-bottom-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.nav-sublist {
+  display: grid;
+  gap: 0;
+  margin-top: 0;
+  padding-left: 0.75rem;
+  border-left: var(--rule) solid var(--color-line);
+}
+
+.nav-sublist a {
+  min-height: 2.75rem;
+  font-size: var(--font-size-small);
+  color: var(--color-muted);
+}
+
+.site-main {
+  padding: 2rem 0 3rem;
+}
+
+.site-main:focus {
+  outline: none;
+}
+
+.page {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.page-header {
+  display: grid;
+  gap: 0.4rem;
+  padding-bottom: 1rem;
+  border-bottom: var(--rule) solid var(--color-line);
+}
+
+.page-kicker {
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.page h1 {
+  margin: 0;
+  font-size: var(--font-size-title);
+  line-height: 1.1;
+  font-weight: 700;
+}
+
+.page-body {
+  max-width: var(--measure);
+}
+
+.page-body > :first-child {
+  margin-top: 0;
+}
+
+.page-body > :last-child {
+  margin-bottom: 0;
+}
+
+.page-body p,
+.page-body ul,
+.page-body ol {
+  margin: 0 0 1rem;
+}
+
+.page-body code,
+.placeholder-banner code {
+  font-family: inherit;
+  font-size: 0.95em;
+  color: var(--color-accent);
+}
+
+.placeholder-banner {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  background: var(--color-placeholder-bg);
+  border: var(--rule) dashed var(--color-placeholder-border);
+  color: var(--color-placeholder-text);
+}
+
+.child-nav {
+  padding-top: 0.5rem;
+  border-top: var(--rule) solid var(--color-line);
+}
+
+.child-nav h2 {
+  margin: 0 0 0.75rem;
+  font-size: var(--font-size-small);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.child-nav li + li {
+  margin-top: 0.35rem;
+}
+
+.site-footer {
+  padding: 1.25rem 0 1.75rem;
+  border-top-width: var(--rule);
+}
+
+@media (min-width: 720px) {
+  .site-header {
+    grid-template-columns: minmax(12rem, 0.9fr) minmax(16rem, 1.1fr);
+    align-items: start;
+  }
+
+  .site-nav {
+    justify-self: stretch;
+  }
+}
+
+@media (max-width: 719px) {
+  :root {
+    --page-pad: 1rem;
+    --grid-gap: 1.15rem;
+  }
+
+  .nav-list {
+    gap: 0.15rem 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto;
+  }
+}

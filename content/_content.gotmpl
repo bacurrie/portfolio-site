@@ -1,0 +1,56 @@
+{{/*
+  Build one page per bullet in content/pages.md.
+  If a matching content file already exists, Hugo publishes that file
+  and this adapter leaves it alone so the two do not collide.
+*/}}
+{{- $items := partial "parse-pages.html" . -}}
+{{- range $i, $item := $items -}}
+  {{- if $item.external -}}
+    {{- continue -}}
+  {{- end -}}
+  {{- if eq $item.path "" -}}
+    {{- continue -}}
+  {{- end -}}
+
+  {{- $candidates := slice
+    (printf "content/%s/index.md" $item.path)
+    (printf "content/%s/_index.md" $item.path)
+    (printf "content/%s.md" $item.path)
+  -}}
+  {{- $found := "" -}}
+  {{- range $candidates -}}
+    {{- if and (eq $found "") (os.FileExists .) -}}
+      {{- $found = . -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- if $found -}}
+    {{- continue -}}
+  {{- end -}}
+
+  {{- $hasChildren := false -}}
+  {{- $nextIndex := add $i 1 -}}
+  {{- if lt $nextIndex (len $items) -}}
+    {{- $next := index $items $nextIndex -}}
+    {{- if eq $next.parent $item.path -}}
+      {{- $hasChildren = true -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $kind := "page" -}}
+  {{- $replace := printf "To replace this notice, add `content/%s.md` or a page bundle at `content/%s/index.md`." $item.path $item.path -}}
+  {{- if $hasChildren -}}
+    {{- $kind = "section" -}}
+    {{- $replace = printf "To replace this notice, add `content/%s/_index.md`." $item.path -}}
+  {{- end -}}
+
+  {{- $body := printf "**Placeholder.** This page is defined by the bullet list in `content/pages.md`. No body text has been written yet.\n\n%s" $replace -}}
+  {{- $content := dict "mediaType" "text/markdown" "value" $body -}}
+  {{- $.AddPage (dict
+    "path" $item.path
+    "title" $item.title
+    "kind" $kind
+    "content" $content
+    "params" (dict "placeholder" true "listPath" $item.path)
+  ) -}}
+{{- end -}}
