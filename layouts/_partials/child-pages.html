@@ -1,0 +1,44 @@
+{{/*
+  Child entries for a pages.md parent.
+  Listed bullets keep their order and titles.
+  Extra Work projects found as content/work/<folder>/ pages are appended
+  alphabetically by title, and a project that is both listed and present
+  as a folder appears only once.
+*/}}
+{{- $context := .context -}}
+{{- $parentPath := .parentPath -}}
+{{- $parentDepth := .parentDepth | int -}}
+{{- $children := slice -}}
+{{- $seen := slice -}}
+{{- range partial "parse-pages.html" $context -}}
+  {{- if and (eq .parent $parentPath) (eq .depth (add $parentDepth 1)) -}}
+    {{- $children = $children | append . -}}
+    {{- if not .external -}}
+      {{- $seen = $seen | append .path -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if eq $parentPath "work" -}}
+  {{- $extras := slice -}}
+  {{- with site.GetPage "work" -}}
+    {{- range .RegularPages -}}
+      {{- $path := strings.Trim .Path "/" -}}
+      {{- if not (in $seen $path) -}}
+        {{- $extras = $extras | append (dict
+          "title" .Title
+          "path" $path
+          "parent" "work"
+          "depth" 1
+          "external" false
+          "href" ""
+        ) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range sort $extras "title" "asc" -}}
+    {{- $children = $children | append . -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return $children -}}

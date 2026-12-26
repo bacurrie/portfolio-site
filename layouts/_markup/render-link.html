@@ -1,0 +1,14 @@
+{{- $dest := .Destination -}}
+{{- $parsed := urls.Parse $dest -}}
+{{- $href := $dest -}}
+{{- if and (not $parsed.IsAbs) (not (strings.HasPrefix $dest "#")) (not (strings.HasPrefix $dest "mailto:")) -}}
+  {{- $lookup := $dest | strings.TrimPrefix "./" -}}
+  {{- with .Page.Resources.Get $lookup -}}
+    {{- $href = .RelPermalink -}}
+  {{- else -}}
+    {{- if strings.HasPrefix $lookup "/" -}}
+      {{- $href = $lookup | strings.TrimPrefix "/" | relURL -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+<a href="{{ $href | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text | safeHTML }}</a>

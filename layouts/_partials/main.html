@@ -3,9 +3,10 @@
 {{- if $record -}}
   {{- $title = $record.title -}}
 {{- end -}}
+{{- $isProject := and (eq .Section "work") (eq .Kind "page") -}}
 <article class="page">
   <header class="page-header">
-    <p class="page-kicker">{{ if .IsHome }}Home{{ else }}Page{{ end }}</p>
+    <p class="page-kicker">{{ if .IsHome }}Home{{ else if $isProject }}Project{{ else }}Page{{ end }}</p>
     <h1>{{ $title }}</h1>
   </header>
 
@@ -17,17 +18,31 @@
     {{ .Content }}
   </div>
 
-  {{- $children := slice -}}
-  {{- if $record -}}
-    {{- range partial "parse-pages.html" . -}}
-      {{- if and (eq .parent $record.path) (eq .depth (add $record.depth 1)) -}}
-        {{- $children = $children | append . -}}
+  {{- if $isProject -}}
+    {{- $gallery := slice -}}
+    {{- range .Resources.ByType "image" -}}
+      {{- if not (strings.Contains $.RawContent .Name) -}}
+        {{- $gallery = $gallery | append . -}}
       {{- end -}}
     {{- end -}}
+    {{- with $gallery -}}
+      <div class="project-gallery">
+        {{- range . -}}
+          <figure class="page-figure">
+            <img src="{{ .RelPermalink }}" alt="{{ .Name }}">
+          </figure>
+        {{- end -}}
+      </div>
+    {{- end -}}
+  {{- end -}}
+
+  {{- $children := slice -}}
+  {{- if $record -}}
+    {{- $children = partial "child-pages.html" (dict "context" . "parentPath" $record.path "parentDepth" $record.depth) -}}
   {{- end -}}
   {{- with $children -}}
-    <nav class="child-nav" aria-label="Subpages">
-      <h2>Subpages</h2>
+    <nav class="child-nav" aria-label="{{ if eq $record.path "work" }}Projects{{ else }}Subpages{{ end }}">
+      <h2>{{ if eq $record.path "work" }}Projects{{ else }}Subpages{{ end }}</h2>
       <ul>
         {{- range . -}}
           {{- $href := "" -}}

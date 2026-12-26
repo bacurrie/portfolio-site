@@ -2,6 +2,8 @@
   Build one page per bullet in content/pages.md.
   If a matching content file already exists, Hugo publishes that file
   and this adapter leaves it alone so the two do not collide.
+  A section is also created when content/<path>/ holds child pages,
+  including project folders under content/work/.
 */}}
 {{- $items := partial "parse-pages.html" . -}}
 {{- range $i, $item := $items -}}
@@ -34,6 +36,19 @@
     {{- $next := index $items $nextIndex -}}
     {{- if eq $next.parent $item.path -}}
       {{- $hasChildren = true -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- if not $hasChildren -}}
+    {{- $sectionDir := printf "content/%s" $item.path -}}
+    {{- range os.ReadDir $sectionDir -}}
+      {{- if .IsDir -}}
+        {{- if os.FileExists (printf "%s/%s/index.md" $sectionDir .Name) -}}
+          {{- $hasChildren = true -}}
+        {{- end -}}
+      {{- else if and (strings.HasSuffix .Name ".md") (ne .Name "_index.md") (ne .Name "index.md") -}}
+        {{- $hasChildren = true -}}
+      {{- end -}}
     {{- end -}}
   {{- end -}}
 

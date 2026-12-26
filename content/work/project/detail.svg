@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="detail-title">
+  <title id="detail-title">Placeholder detail</title>
+  <rect width="960" height="540" fill="#14181d"/>
+  <rect x="48" y="48" width="864" height="444" fill="none" stroke="#3e4a57" stroke-width="2"/>
+  <circle cx="480" cy="270" r="132" fill="none" stroke="#d2c2a4" stroke-width="2"/>
+  <circle cx="480" cy="270" r="72" fill="none" stroke="#b7c2cc" stroke-width="2"/>
+  <path d="M300 270h360M480 90v360" fill="none" stroke="#3e4a57" stroke-width="2"/>
+  <text x="96" y="96" fill="#d2c2a4" font-family="Courier New, Courier, monospace" font-size="22">Placeholder detail</text>
+  <text x="96" y="456" fill="#b7c2cc" font-family="Courier New, Courier, monospace" font-size="16">content/work/project/detail.svg</text>
+</svg>

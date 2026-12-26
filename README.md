@@ -48,6 +48,7 @@ Rules:
 - Rename a bullet to rename that page and its navigation entry. A plain title also changes the URL slug. `About` becomes `/about/`. `Studio notes` becomes `/studio-notes/`.
 - Reorder bullets to reorder the navigation.
 - Nest a bullet with two spaces to make a subpage. `Project` under `Work` is published at `/work/project/`.
+- A project can also be created by adding a folder under `content/work/`. See [Add a project](#add-a-project).
 - Use a Markdown link when the URL should stay fixed: `- [About](/about/)`. Renaming the link text then changes the title and leaves `/about/` in place.
 - `[Home](/)` points at the home page. The home page body lives in `content/_index.md`.
 - Lines that are not bullets are ignored, so short notes in `content/pages.md` are fine.
@@ -72,6 +73,32 @@ For a nested page, use the parent path:
 If a page has subpages, put its own text in `content/work/_index.md` so the folder can also hold those subpages. Images and other files for a page bundle can sit beside `index.md` or `_index.md`.
 
 Keep the file path in sync with the slug from the list. If you rename a plain bullet from `About` to `About the studio`, either rename the content file to match `/about-the-studio/`, or keep the old URL with `- [About the studio](/about/)`.
+
+## Add a project
+
+Create a folder under `content/work/` with a Markdown file and any images:
+
+```text
+content/work/harbor-study/
+  index.md
+  study.jpg
+```
+
+```markdown
+---
+title: Harbor Study
+---
+
+Notes about the project.
+
+![Harbor study](study.jpg)
+```
+
+That folder is enough. Hugo publishes `/work/harbor-study/`, the Work page lists the project, and a relative image name such as `study.jpg` resolves next to `index.md`. Use a slug for the folder name: `harbor-study`, not `Harbor Study`.
+
+The example project lives in `content/work/project/` and is also named in `content/pages.md`. Use the list when you want to set a project's title or place it in a specific order. A project that exists only as a folder is listed after those bullets, A to Z by title. If the same project is both listed and stored as a folder, it appears once.
+
+Images that sit in the folder but are not referenced in the Markdown are shown under the project text.
 
 ## Style knobs
 
@@ -103,10 +130,10 @@ The workflow asks GitHub for the Pages base URL and passes it to Hugo. Templates
 For a local check of that subdirectory layout:
 
 ```bash
-hugo --baseURL "https://bacurrie.github.io/portfolio/"
+hugo --baseURL "https://bacurrie.github.io/portfolio-site/"
 ```
 
-Replace `portfolio` with the repository name.
+Replace `portfolio-site` with the repository name.
 
 ## File layout
 
@@ -116,13 +143,15 @@ content/
   _index.md             home page body
   _content.gotmpl       content adapter that turns bullets into pages
   about.md              optional body for the About page
-  work/_index.md        optional body for a page that has subpages
+  work/_index.md        optional body for the Work page
+  work/project/         example project folder with index.md and images
 layouts/
   baseof.html           page shell
   home.html
   page.html
   section.html
   404.html
+  _markup/              image and link rendering
   _partials/            list parser, navigation, and page body
 static/
   css/site.css          stylesheet and style knobs
