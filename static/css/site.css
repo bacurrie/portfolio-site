@@ -231,8 +231,27 @@ a:hover {
 
 .page-body p,
 .page-body ul,
-.page-body ol {
+.page-body ol,
+.project-gallery {
   margin: 0 0 1rem;
+}
+
+.page-body img,
+.project-gallery img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  background: var(--color-bg-raised);
+  border: var(--rule) solid var(--color-line);
+}
+
+.page-figure {
+  margin: 0 0 1.25rem;
+}
+
+.project-gallery {
+  display: grid;
+  gap: 1.25rem;
 }
 
 .page-body code,

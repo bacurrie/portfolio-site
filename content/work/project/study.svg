@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="study-title">
+  <title id="study-title">Placeholder study</title>
+  <rect width="960" height="540" fill="#1c2229"/>
+  <rect x="48" y="48" width="864" height="444" fill="none" stroke="#3e4a57" stroke-width="2"/>
+  <rect x="96" y="120" width="360" height="240" fill="#14181d" stroke="#d2c2a4" stroke-width="2"/>
+  <rect x="504" y="120" width="360" height="108" fill="#14181d" stroke="#3e4a57" stroke-width="2"/>
+  <rect x="504" y="252" width="360" height="108" fill="#14181d" stroke="#3e4a57" stroke-width="2"/>
+  <text x="96" y="96" fill="#d2c2a4" font-family="Courier New, Courier, monospace" font-size="22">Placeholder study</text>
+  <text x="96" y="408" fill="#b7c2cc" font-family="Courier New, Courier, monospace" font-size="16">content/work/project/study.svg</text>
+</svg>

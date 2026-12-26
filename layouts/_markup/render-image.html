@@ -1,0 +1,19 @@
+{{- $dest := .Destination | strings.TrimPrefix "./" -}}
+{{- $parsed := urls.Parse $dest -}}
+{{- $src := $dest -}}
+{{- if not $parsed.IsAbs -}}
+  {{- with .Page.Resources.Get $dest -}}
+    {{- $src = .RelPermalink -}}
+  {{- else -}}
+    {{- with .Page.Resources.GetMatch $dest -}}
+      {{- $src = .RelPermalink -}}
+    {{- else -}}
+      {{- if strings.HasPrefix $dest "/" -}}
+        {{- $src = $dest | relURL -}}
+      {{- else -}}
+        {{- $src = printf "%s%s" .Page.RelPermalink $dest -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+<img src="{{ $src }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }}>
